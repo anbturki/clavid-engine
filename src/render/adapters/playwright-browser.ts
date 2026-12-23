@@ -1,4 +1,4 @@
-import { chromium, type Browser as PwBrowser } from "playwright-core";
+import { type CDPSession, chromium, type Browser as PwBrowser } from "playwright-core";
 import type {} from "../../runtime/mount";
 import { FRAME_OUTCOMES, type FrameOutcome } from "../../runtime/readiness";
 import type { EasingLibrary, Timeline } from "../../timeline";
@@ -14,6 +14,18 @@ import {
 const JPEG_QUALITY = 92;
 const TIMEOUT = FRAME_OUTCOMES[1];
 const READY_TIMEOUT_MS = 60_000;
+const MAX_RETAKES = 10;
+
+// Chromium can return a picture before every part of a detailed page is drawn, so a frame counts only once two pictures in a row match.
+const takePicture = async (cdp: CDPSession, format: CaptureFormat) => {
+  const { data } = await cdp.send("Page.captureScreenshot", {
+    format,
+    quality: format === "jpeg" ? JPEG_QUALITY : undefined,
+    optimizeForSpeed: true,
+    fromSurface: true,
+  });
+  return data;
+};
 
 /** Headless Chromium through Playwright; frames are captured with the DevTools screenshot call (no animation, the engine owns time). */
 export const createPlaywrightBrowser = async (
@@ -66,13 +78,13 @@ export const createPlaywrightBrowser = async (
           check(await page.evaluate((f) => window.__engine?.seek(f), frame));
         },
         capture: async (format: CaptureFormat) => {
-          const shot = await cdp.send("Page.captureScreenshot", {
-            format,
-            quality: format === "jpeg" ? JPEG_QUALITY : undefined,
-            optimizeForSpeed: true,
-            fromSurface: true,
-          });
-          return Buffer.from(shot.data, "base64");
+          let previous = await takePicture(cdp, format);
+          for (let retake = 0; retake < MAX_RETAKES; retake++) {
+            const current = await takePicture(cdp, format);
+            if (current === previous) break;
+            previous = current;
+          }
+          return Buffer.from(previous, "base64");
         },
         close: () => context.close(),
       };
