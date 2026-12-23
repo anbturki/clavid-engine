@@ -69,7 +69,7 @@ test("a locked engine refuses remote media of every kind without requesting it",
   expect(hits).toBe(0);
 });
 
-test("a colour is only a colour, and a gradient cannot load anything", () => {
+test("a background can be any colour or gradient but cannot load anything", () => {
   const solid = (color: string) =>
     validateTimeline(timeline([{ id: "c", kind: "solid", color, start: 0, duration: 30 }])).ok;
   for (const color of [
@@ -78,6 +78,7 @@ test("a colour is only a colour, and a gradient cannot load anything", () => {
     `linear-gradient(red, blue), url(${privateUrl})`,
     `linear-gradient(red, blue), \\75rl(${privateUrl})`,
     `image-set("${privateUrl}" 1x)`,
+    `color-mix(in srgb, red, blue), src("${privateUrl}")`,
   ]) {
     expect(solid(color)).toBe(false);
     expect(validateTimeline(timeline([], { background: color })).ok).toBe(false);
@@ -88,6 +89,8 @@ test("a colour is only a colour, and a gradient cannot load anything", () => {
     "rgba(8, 13, 24, 0.72)",
     "oklch(70% 0.1 200)",
     "linear-gradient(135deg, #111 0%, rgb(20 30 40) 100%)",
+    "linear-gradient(calc(45deg), red, blue), radial-gradient(circle at 50% 50%, #000, #fff)",
+    "color-mix(in srgb, red, blue)",
   ])
     expect(solid(color)).toBe(true);
 });

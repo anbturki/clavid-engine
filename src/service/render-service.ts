@@ -119,10 +119,13 @@ export const seekWithRetries = async (
   }
 };
 
+const isAllowed = (url: string, origins: readonly string[]) =>
+  URL.canParse(url) && origins.includes(new URL(url).origin);
+
 const blockedMedia = (timeline: Timeline, network: NetworkPolicy): Problem[] => {
   if (network === "any") return [];
   return Object.entries(timeline.assets)
-    .filter(([, { src }]) => isRemote(src) && !network.includes(new URL(src).origin))
+    .filter(([, { src }]) => isRemote(src) && !isAllowed(src, network))
     .map(([id]) => ({ path: `assets.${id}.src`, message: "remote media is not allowed here" }));
 };
 

@@ -76,15 +76,38 @@ export const isColor = (value: unknown): value is string => {
   }
 };
 
-const GRADIENT_CSS = /^(?:repeating-)?(?:linear|radial|conic)-gradient\((.*)\)$/;
-const COLOR_FUNCTION = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\([^()]*\)/g;
-const GRADIENT_ARGUMENTS = /^[a-z0-9#%.,\s+-]+$/;
+const PAINT_FUNCTIONS: readonly string[] = [
+  "rgb",
+  "rgba",
+  "hsl",
+  "hsla",
+  "hwb",
+  "lab",
+  "lch",
+  "oklab",
+  "oklch",
+  "color",
+  "color-mix",
+  "light-dark",
+  "linear-gradient",
+  "radial-gradient",
+  "conic-gradient",
+  "repeating-linear-gradient",
+  "repeating-radial-gradient",
+  "repeating-conic-gradient",
+  "calc",
+  "min",
+  "max",
+  "clamp",
+  "var",
+];
+const FUNCTION_NAMES = /([^\s(),]*)\(/g;
 
-/** A colour or one CSS gradient. A gradient may call colour functions only, so nothing in it can load a URL. */
+/** CSS for a `background` that cannot load anything: known functions only, and no escapes that could spell another one. */
 export const isPaintCss = (value: string): boolean => {
-  const inner = GRADIENT_CSS.exec(value.trim().toLowerCase())?.[1];
-  if (inner === undefined) return isColor(value);
-  return GRADIENT_ARGUMENTS.test(inner.replace(COLOR_FUNCTION, ""));
+  if (value.trim() === "" || value.includes("\\")) return false;
+  const names = [...value.toLowerCase().matchAll(FUNCTION_NAMES)].map((match) => match[1] ?? "");
+  return names.every((name) => name === "" || PAINT_FUNCTIONS.includes(name));
 };
 export const PAINT_CSS_MESSAGE = 'must be a colour like "#1D4ED8" or a CSS gradient';
 

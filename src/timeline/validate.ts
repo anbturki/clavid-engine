@@ -64,7 +64,7 @@ export const validateTimeline = (
         errors.push({ path: `${path}.id`, message: `duplicate clip id "${clip.id}"` });
       clipIds.add(clip.id);
       const asset = referencesAsset(clip);
-      if (asset !== undefined && !(asset in timeline.assets))
+      if (asset !== undefined && !Object.hasOwn(timeline.assets, asset))
         errors.push({ path: `${path}.asset`, message: `unknown asset "${asset}"` });
       if (clip.kind === CLIP_KIND.subtitle && !clip.cues && !clip.asset)
         errors.push({ path, message: "a subtitle clip needs cues or an asset" });
