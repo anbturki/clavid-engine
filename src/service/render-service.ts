@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import path from "node:path";
 import { DEFAULT_EXPORT_SETTINGS, type ExportSettings } from "../constants";
+import { isRemote } from "../render/assets";
 import { startPageServer } from "../render/page-server";
 import {
   type Browser,
@@ -42,7 +43,7 @@ export class RenderCancelled extends Error {
   }
 }
 
-/** `network` limits what render pages may load (servers pass the font origins only; local use passes "any"). */
+/** `network`: the only origins a render may reach, for pages and timeline media alike; "any" for trusted timelines. */
 export type RenderDeps = {
   bundler: Bundler;
   browser: () => Promise<Browser>;
@@ -118,6 +119,13 @@ export const seekWithRetries = async (
   }
 };
 
+const blockedMedia = (timeline: Timeline, network: NetworkPolicy): Problem[] => {
+  if (network === "any") return [];
+  return Object.entries(timeline.assets)
+    .filter(([, { src }]) => isRemote(src) && !network.includes(new URL(src).origin))
+    .map(([id]) => ({ path: `assets.${id}.src`, message: "remote media is not allowed here" }));
+};
+
 /** Validates, bundles once, and drives pages per render; the only place the ports meet. */
 export const createRenderService = (deps: RenderDeps) => {
   const bundles = new Map<BundleKind, Promise<Bundle>>();
@@ -138,6 +146,8 @@ export const createRenderService = (deps: RenderDeps) => {
   const parse = (input: unknown, easings?: EasingLibrary): Timeline => {
     const checked = validateTimeline(input, undefined, easings);
     if (!checked.ok) throw new TimelineError(checked.errors);
+    const blocked = blockedMedia(checked.timeline, deps.network);
+    if (blocked.length > 0) throw new TimelineError(blocked);
     return checked.timeline;
   };
 

@@ -126,9 +126,13 @@ const parseCss4 = (color: string): Rgba | undefined => {
   return [...xyzD65ToRgb(xyz), Math.min(1, Math.max(0, alpha))];
 };
 
+/** normalizeColor matches functions anywhere in the string, so text around a colour has to be refused first. */
+const SINGLE_COLOR = /^(?:#[0-9a-f]{3,8}|[a-z]+|[a-z]+\([^()\\]*\))$/;
+
 /** Any CSS colour as [r, g, b] in 0..255 and alpha in 0..1. */
 export const parseColor = (color: string): Rgba => {
   const lower = color.trim().toLowerCase();
+  if (!SINGLE_COLOR.test(lower)) throw new Error(`"${color}" is not a single colour`);
   const packed = normalizeColor(lower);
   if (packed !== null)
     return [

@@ -96,8 +96,11 @@ export const prepare = async (input: Timeline, options: PrepareOptions): Promise
       .filter((c): c is ClipOf<"video"> => c.kind === "video" && options.frames !== false)
       .filter((c) => options.still === undefined || isActive(c, options.still));
 
-    await inBatches(videos, EXTRACT_CONCURRENCY, async (clip) => {
-      const dir = path.join(work, "frames", clip.id);
+    const jobs = videos.map((clip, index) => ({
+      clip,
+      dir: path.join(work, "frames", String(index)),
+    }));
+    await inBatches(jobs, EXTRACT_CONCURRENCY, async ({ clip, dir }) => {
       mkdirSync(dir, { recursive: true });
       const rate = clip.playbackRate ?? 1;
       const trim = clip.trimStart ?? 0;

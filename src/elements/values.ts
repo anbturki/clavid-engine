@@ -76,6 +76,18 @@ export const isColor = (value: unknown): value is string => {
   }
 };
 
+const GRADIENT_CSS = /^(?:repeating-)?(?:linear|radial|conic)-gradient\((.*)\)$/;
+const COLOR_FUNCTION = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\([^()]*\)/g;
+const GRADIENT_ARGUMENTS = /^[a-z0-9#%.,\s+-]+$/;
+
+/** A colour or one CSS gradient. A gradient may call colour functions only, so nothing in it can load a URL. */
+export const isPaintCss = (value: string): boolean => {
+  const inner = GRADIENT_CSS.exec(value.trim().toLowerCase())?.[1];
+  if (inner === undefined) return isColor(value);
+  return GRADIENT_ARGUMENTS.test(inner.replace(COLOR_FUNCTION, ""));
+};
+export const PAINT_CSS_MESSAGE = 'must be a colour like "#1D4ED8" or a CSS gradient';
+
 const color = z.string().refine(isColor);
 export const pointSchema = z.strictObject({ x: z.number(), y: z.number() });
 export const gradientSchema = z.strictObject({

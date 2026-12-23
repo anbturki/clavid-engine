@@ -90,9 +90,10 @@ await engine.close();
 
 ## Untrusted timelines
 
-A timeline can load media from any URL. If timelines come from people you do not trust, run the engine
-in an isolated environment. `createEngine({}, { lockNetwork: true })` limits render pages to web fonts,
-but `ffmpeg` and subtitle loading can still read media URLs.
+By default a timeline can load media from any URL, including addresses on your own network. For timelines
+from people you do not trust, use `createEngine({}, { lockNetwork: true })`: renders reach web fonts only
+and remote media is refused, so download media into the asset folder first. Media files are still decoded
+by `ffmpeg` and Chromium, so run them in an isolated environment.
 
 ## Development
 

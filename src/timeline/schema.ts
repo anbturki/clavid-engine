@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isColor, isPaintCss, PAINT_CSS_MESSAGE } from "../elements";
 import { elementSchema } from "./elements/schema";
 import { varsSchema } from "./elements/variables";
 import { SAFE_AREAS } from "./safe-areas";
@@ -44,7 +45,8 @@ export const AUDIO_ANIMATABLE = ["volume"] as const;
 
 const frames = z.number().int().min(0);
 const seconds = z.number().min(0);
-const color = z.string().min(1);
+const color = z.string().refine(isColor, 'must be a colour like "#1D4ED8"');
+export const paintCssSchema = z.string().refine(isPaintCss, PAINT_CSS_MESSAGE);
 
 export const boxSchema = z.strictObject({
   x: z.number(),
@@ -99,7 +101,7 @@ export const textStyleSchema = z.strictObject({
   color: color.optional(),
   align: z.enum(TEXT_ALIGNS).optional(),
   lineHeight: z.number().positive().optional(),
-  background: color.optional(),
+  background: paintCssSchema.optional(),
   padding: z.number().min(0).optional(),
   radius: z.number().min(0).optional(),
 });
@@ -108,7 +110,7 @@ export const cueSchema = z.strictObject({ start: seconds, end: seconds, text: z.
 
 export const solidClipSchema = clipBase
   .extend(visual.shape)
-  .extend({ kind: z.literal("solid"), color });
+  .extend({ kind: z.literal("solid"), color: paintCssSchema });
 export const textClipSchema = clipBase
   .extend(visual.shape)
   .extend({ kind: z.literal("text"), text: z.string(), style: textStyleSchema.optional() });
@@ -174,7 +176,7 @@ export const timelineSchema = z.strictObject({
   height: z.number().int().positive(),
   fps: z.number().positive(),
   durationInFrames: frames.min(1),
-  background: color.optional(),
+  background: paintCssSchema.optional(),
   /** Final mix: `loudness` normalises to that integrated LUFS (e.g. -14 for YouTube). */
   audio: z.strictObject({ loudness: z.number().min(-40).max(-5).optional() }).optional(),
   /** Which platform UI to keep text clear of (useLayout().safe); broadcast title safe when absent. */

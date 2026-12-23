@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { splitClip, trimClipStart } from "../edits";
 import { deepEqual } from "../patch";
-import { type Clip, clipSchema, type Timeline } from "../schema";
+import { type Clip, clipSchema, paintCssSchema, type Timeline } from "../schema";
 import { clipEnd } from "../time";
 import {
   defineOp,
@@ -190,7 +190,7 @@ export const EDIT_OPS = {
       height: z.number().int().positive().optional(),
       fps: z.number().positive().optional(),
       durationInFrames: frame.min(1).optional(),
-      background: z.string().min(1).optional(),
+      background: paintCssSchema.optional(),
     }),
     apply: (t, changes) => {
       const changed = Object.entries(changes).some(

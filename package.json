@@ -39,7 +39,7 @@
     "samples": "bash samples/generate.sh"
   },
   "bin": {
-    "clavid-engine": "./src/cli.ts"
+    "clavid-engine": "src/cli.ts"
   },
   "exports": {
     ".": "./src/index.ts",

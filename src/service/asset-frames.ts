@@ -32,7 +32,7 @@ export const createAssetFrames = ({
     const key = `${assetId}\n${start}`;
     const cached = windows.get(key);
     if (cached) return cached;
-    const target = path.join(dir, encodeURIComponent(assetId), String(start));
+    const target = path.join(dir, String(windows.size));
     mkdirSync(target, { recursive: true });
     const extracted = media
       .extractFrames({

@@ -10,6 +10,7 @@ export const FONT_ORIGINS = ["https://fonts.googleapis.com", "https://fonts.gsta
 /** Binary paths. */
 export type EngineConfig = { ffmpeg?: string; ffprobe?: string; chromium?: string };
 
+/** `lockNetwork`: for timelines you do not trust; renders reach web fonts only and remote media is refused. */
 export type EngineOptions = { lockNetwork?: boolean };
 
 /** The composition root: default adapters wired to one render service. */
