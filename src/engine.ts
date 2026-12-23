@@ -17,7 +17,7 @@ export type EngineOptions = { lockNetwork?: boolean };
 export const createEngine = (config: EngineConfig, options: EngineOptions = {}) =>
   createRenderService({
     bundler: createBunBundler(),
-    browser: () => createPlaywrightBrowser({ executablePath: config.chromium }),
+    browser: (onClosed) => createPlaywrightBrowser({ executablePath: config.chromium, onClosed }),
     encoder: createFfmpegEncoder(config.ffmpeg),
     media: createFfmpegMedia({ ffmpeg: config.ffmpeg, ffprobe: config.ffprobe }),
     network: options.lockNetwork ? FONT_ORIGINS : "any",

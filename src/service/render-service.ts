@@ -43,10 +43,11 @@ export class RenderCancelled extends Error {
   }
 }
 
-/** `network`: the only origins a render may reach, for pages and timeline media alike; "any" for trusted timelines. */
+/** `network`: the only origins render pages may reach; anything but "any" also refuses remote media, which ffmpeg would fetch by its own reading of the URL. */
 export type RenderDeps = {
   bundler: Bundler;
-  browser: () => Promise<Browser>;
+  /** `onClosed` runs when the browser is gone, crashed or closed. */
+  browser: (onClosed: () => void) => Promise<Browser>;
   encoder: Encoder;
   media: MediaTools;
   network: NetworkPolicy;
@@ -88,6 +89,7 @@ export type JoinPartsOptions = Omit<RenderTarget, "scale"> & {
   settings?: ExportSettings;
   files: readonly string[];
   out: string;
+  signal?: AbortSignal;
 };
 
 const PART_SECONDS = 10;
@@ -119,13 +121,10 @@ export const seekWithRetries = async (
   }
 };
 
-const isAllowed = (url: string, origins: readonly string[]) =>
-  URL.canParse(url) && origins.includes(new URL(url).origin);
-
 const blockedMedia = (timeline: Timeline, network: NetworkPolicy): Problem[] => {
   if (network === "any") return [];
   return Object.entries(timeline.assets)
-    .filter(([, { src }]) => isRemote(src) && !isAllowed(src, network))
+    .filter(([, { src }]) => isRemote(src))
     .map(([id]) => ({ path: `assets.${id}.src`, message: "remote media is not allowed here" }));
 };
 
@@ -144,7 +143,19 @@ export const createRenderService = (deps: RenderDeps) => {
     });
     return built;
   };
-  const getBrowser = () => (browser ??= deps.browser());
+  /** Started once; a browser that failed to start or went away is not kept. */
+  const getBrowser = () => {
+    if (browser) return browser;
+    const forget = () => {
+      if (browser === started) browser = undefined;
+    };
+    const started = deps.browser(forget);
+    browser = started;
+    started.catch(forget);
+    return started;
+  };
+  const mediaFor = (signal: AbortSignal | undefined) =>
+    signal ? deps.media.stoppable(signal) : deps.media;
 
   const parse = (input: unknown, easings?: EasingLibrary): Timeline => {
     const checked = validateTimeline(input, undefined, easings);
@@ -217,7 +228,7 @@ export const createRenderService = (deps: RenderDeps) => {
     const prepared = await prepare(timeline, {
       assetRoot: options.assetRoot,
       scale: target.scale,
-      media: deps.media,
+      media: mediaFor(options.signal),
       audio: false,
     });
     try {
@@ -273,7 +284,7 @@ export const createRenderService = (deps: RenderDeps) => {
     const prepared = await prepare(timeline, {
       assetRoot: options.assetRoot,
       scale: 1,
-      media: deps.media,
+      media: mediaFor(options.signal),
       frames: false,
       audio: sounding,
     });
@@ -286,6 +297,7 @@ export const createRenderService = (deps: RenderDeps) => {
       await deps.encoder.join(options.files, options.out, {
         format: settings.format,
         quality: settings.quality,
+        signal: options.signal,
         audio: sound === undefined ? undefined : { file: sound, ...span },
       });
     } finally {
@@ -342,6 +354,11 @@ export const createRenderService = (deps: RenderDeps) => {
       try {
         await renderParts(input, { ...options, parts, fileOf, concurrency: parts.length });
         await joinParts(input, { ...options, files: parts.map((part) => fileOf(part.index)) });
+        options.signal?.throwIfAborted();
+      } catch (error) {
+        if (!options.signal?.aborted) throw error;
+        rmSync(options.out, { force: true });
+        throw new RenderCancelled();
       } finally {
         rmSync(work, { recursive: true, force: true });
       }
@@ -361,6 +378,9 @@ export const createRenderService = (deps: RenderDeps) => {
     close: async () => {
       if (browser) await (await browser).close();
       browser = undefined;
+      const built = await Promise.allSettled(bundles.values());
+      bundles.clear();
+      for (const bundle of built) if (bundle.status === "fulfilled") bundle.value.cleanup();
     },
   };
 };

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { ROUTES } from "../../runtime/routes";
@@ -45,6 +45,7 @@ const html = (kind: BundleKind) => `<!doctype html>
 export const createBunBundler = (): Bundler => ({
   build: async (kind) => {
     const work = mkdtempSync(path.join(tmpdir(), "clavid-engine-"));
+    const cleanup = () => rmSync(work, { recursive: true, force: true });
     const entry = path.join(work, "entry.tsx");
     writeFileSync(entry, entrySource(kind));
     const outdir = path.join(work, "out");
@@ -58,9 +59,11 @@ export const createBunBundler = (): Bundler => ({
       naming: "[name].[ext]",
       define: { "process.env.NODE_ENV": JSON.stringify("production") },
     });
-    if (!result.success)
+    if (!result.success) {
+      cleanup();
       throw new BundleError(result.logs.map((log) => String(log.message ?? log)));
+    }
     writeFileSync(path.join(outdir, "index.html"), html(kind));
-    return { dir: outdir } satisfies Bundle;
+    return { dir: outdir, cleanup } satisfies Bundle;
   },
 });

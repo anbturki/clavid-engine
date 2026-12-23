@@ -17,7 +17,7 @@ const READY_TIMEOUT_MS = 60_000;
 
 /** Headless Chromium through Playwright; frames are captured with the DevTools screenshot call (no animation, the engine owns time). */
 export const createPlaywrightBrowser = async (
-  options: { executablePath?: string } = {},
+  options: { executablePath?: string; onClosed?: () => void } = {},
 ): Promise<Browser> => {
   // sRGB output regardless of the host display profile, so #ff0000 stays 255,0,0.
   const browser: PwBrowser = await chromium.launch({
@@ -25,6 +25,7 @@ export const createPlaywrightBrowser = async (
     executablePath: options.executablePath,
     args: ["--force-color-profile=srgb"],
   });
+  if (options.onClosed) browser.on("disconnected", options.onClosed);
   return {
     open: async (url: string, viewport: Viewport, network: NetworkPolicy): Promise<PageSession> => {
       const context = await browser.newContext({

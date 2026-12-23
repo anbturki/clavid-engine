@@ -58,8 +58,12 @@ test(
 );
 
 test("a locked engine refuses remote media of every kind without requesting it", async () => {
-  const assets = { remote: { src: privateUrl } };
-  for (const kind of ["image", "video", "audio", "subtitle"] as const) {
+  const looksLikeFonts = `http://fonts.googleapis.com\\@127.0.0.1:${privateServer.port}/secret`;
+  const looksLikeSecureFonts = looksLikeFonts.replace("http:", "https:");
+  const kinds = ["image", "video", "audio", "subtitle"] as const;
+  const sources = [privateUrl, looksLikeFonts, looksLikeSecureFonts];
+  for (const [kind, src] of kinds.flatMap((k) => sources.map((s) => [k, s] as const))) {
+    const assets = { remote: { src } };
     const clip = { id: "c", kind, asset: "remote", start: 0, duration: 30 };
     const out = path.join(dir, "out.mp4");
     await expect(

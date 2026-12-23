@@ -204,11 +204,13 @@ export const createFfmpegEncoder = (ffmpeg = "ffmpeg"): Encoder => ({
   join: async (parts, out, options) => {
     const list = `${out}.parts.txt`;
     writeFileSync(list, parts.map((p) => `file '${p.replaceAll("'", "'\\''")}'`).join("\n"));
-    const child = Bun.spawn(joinArgs(ffmpeg, list, out, options), {
-      stdout: "ignore",
-      stderr: "pipe",
-    });
     try {
+      const child = Bun.spawn(joinArgs(ffmpeg, list, out, options), {
+        stdout: "ignore",
+        stderr: "pipe",
+        signal: options.signal,
+        killSignal: "SIGKILL",
+      });
       await failure(child, "ffmpeg join");
     } finally {
       rmSync(list, { force: true });

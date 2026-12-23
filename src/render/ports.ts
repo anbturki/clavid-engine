@@ -9,7 +9,7 @@ export class BundleError extends Error {
   }
 }
 
-export type Bundle = { dir: string };
+export type Bundle = { dir: string; cleanup(): void };
 
 /** `capture`: the frame-exact page the renderer drives. `preview`: the live player a host page embeds. */
 export const BUNDLE_KINDS = ["capture", "preview"] as const;
@@ -71,7 +71,12 @@ export type EncodeOptions = {
 /** `start`/`duration` in seconds: the span of `file` that becomes the output's sound. */
 export type JoinAudio = { file: string; start: number; duration: number };
 
-export type JoinOptions = { format: ExportFormat; quality: ExportQuality; audio?: JoinAudio };
+export type JoinOptions = {
+  format: ExportFormat;
+  quality: ExportQuality;
+  audio?: JoinAudio;
+  signal?: AbortSignal;
+};
 
 export type Encoder = {
   open(options: EncodeOptions): VideoSink;
@@ -104,6 +109,8 @@ export type FrameRequest = {
 export type AssetFrames = { file(assetId: string, frame: number): Promise<string | undefined> };
 
 export type MediaTools = {
+  /** The same tools, killing whatever they are running when `signal` aborts. */
+  stoppable(signal: AbortSignal): MediaTools;
   probe(input: string): Promise<MediaInfo>;
   /** Writes `<dir>/<n>.jpg` sampled at `fps` from `trimStart`, returns how many frames were written. */
   extractFrames(request: FrameRequest): Promise<number>;

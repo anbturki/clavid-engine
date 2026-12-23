@@ -23,7 +23,7 @@ renders it to MP4, WebM, GIF or a still image.
 
 - [Bun](https://bun.sh) 1.4 or later. Node.js is not supported yet.
 - `ffmpeg` and `ffprobe` on your `PATH`
-- Chromium for Playwright: `bunx playwright-core install chromium`
+- Chromium for Playwright: `bunx playwright-core@1.63.0 install chromium`
 
 ## Try it
 
@@ -31,7 +31,7 @@ renders it to MP4, WebM, GIF or a still image.
 git clone https://github.com/anbturki/clavid-engine.git
 cd clavid-engine
 bun install
-bunx playwright-core install chromium
+bunx playwright-core@1.63.0 install chromium
 mkdir -p out
 bun src/cli.ts render examples/basic/timeline.json out/basic.mp4
 ```
