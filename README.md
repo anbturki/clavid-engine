@@ -7,6 +7,10 @@ One timeline file in, MP4 out. Every title, shape and clip stays editable.
 A video is one JSON document. Your agent writes it, changes one part at a time with checked edits, and
 renders it to MP4, WebM, GIF or a still image.
 
+![Short cuts from five videos: a product film, a space battle, a chart, a fantasy battle and a racing trailer](https://raw.githubusercontent.com/anbturki/clavid-engine/main/docs/demo.webp)
+
+Cuts from [Clavid Examples](https://github.com/anbturki/clavid-examples). Picture credits are listed there.
+
 > Early release (0.x): the timeline format and API may still change.
 
 ## What it does
@@ -104,6 +108,14 @@ bun test
 ```
 
 Set `CLAVID_FFMPEG`, `CLAVID_FFPROBE` or `CLAVID_CHROMIUM` to use other binaries with the command line.
+
+## More Clavid
+
+| Project | What it is for |
+|---|---|
+| [Clavid MCP](https://github.com/anbturki/clavid-mcp) | Lets your AI agent make and edit videos in a folder |
+| [Clavid Editor](https://github.com/anbturki/clavid-editor) | Watch those videos and change them by hand |
+| [Clavid Examples](https://github.com/anbturki/clavid-examples) | Videos to open, change and render |
 
 ## Licence
 
