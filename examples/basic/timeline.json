@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "durationInFrames": 240,
+  "background": "#07090D",
+  "theme": {
+    "skin": "dark"
+  },
+  "assets": {
+    "badge": {
+      "src": "badge.svg"
+    }
+  },
+  "tracks": [
+    {
+      "id": "scenes",
+      "clips": [
+        {
+          "id": "title",
+          "start": 0,
+          "duration": 75,
+          "transitionOut": {
+            "kind": "fade",
+            "duration": 10
+          },
+          "kind": "text",
+          "text": "Video your AI agent can edit",
+          "style": {
+            "fontSize": 104,
+            "fontWeight": 800,
+            "color": "#F8FAFC",
+            "align": "center"
+          }
+        },
+        {
+          "id": "hub",
+          "start": 75,
+          "duration": 165,
+          "transitionIn": {
+            "kind": "wipe",
+            "duration": 12
+          },
+          "kind": "solid",
+          "color": "#0D121B"
+        }
+      ]
+    },
+    {
+      "id": "overlay",
+      "clips": [
+        {
+          "id": "badge",
+          "kind": "image",
+          "asset": "badge",
+          "fit": "contain",
+          "start": 90,
+          "duration": 150,
+          "box": {
+            "x": 1700,
+            "y": 40,
+            "width": 160,
+            "height": 160
+          },
+          "keyframes": {
+            "rotation": [
+              {
+                "frame": 0,
+                "value": -20
+              },
+              {
+                "frame": 30,
+                "value": 0,
+                "easing": "out"
+              }
+            ],
+            "scale": [
+              {
+                "frame": 0,
+                "value": 0.4
+              },
+              {
+                "frame": 20,
+                "value": 1,
+                "easing": "out"
+              }
+            ]
+          },
+          "transitionIn": {
+            "kind": "fade",
+            "duration": 10
+          }
+        },
+        {
+          "id": "note",
+          "kind": "text",
+          "text": "Rendered by Clavid Engine",
+          "start": 150,
+          "duration": 90,
+          "box": {
+            "x": 60,
+            "y": 980,
+            "width": 900,
+            "height": 70
+          },
+          "style": {
+            "fontSize": 30,
+            "fontWeight": 600,
+            "color": "#94A3B8",
+            "align": "left"
+          },
+          "transitionIn": {
+            "kind": "slide",
+            "duration": 15
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+1
+00:00:00,300 --> 00:00:02,400
+Video, audio and subtitles on one timeline.
+
+2
+00:00:02,600 --> 00:00:05,000
+The picture-in-picture clip plays its own sound.
+
+3
+00:00:05,200 --> 00:00:08,500
+This clip runs at twice the speed, muted.

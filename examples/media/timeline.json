@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "durationInFrames": 300,
+  "background": "#07090D",
+  "audio": {
+    "loudness": -16
+  },
+  "assets": {
+    "clip": {
+      "src": "clip.mp4"
+    },
+    "music": {
+      "src": "music.m4a"
+    },
+    "beeps": {
+      "src": "beeps.wav"
+    },
+    "captions": {
+      "src": "captions.srt"
+    }
+  },
+  "tracks": [
+    {
+      "id": "background",
+      "clips": [
+        {
+          "id": "scene",
+          "start": 0,
+          "duration": 300,
+          "kind": "solid",
+          "color": "#0D121B"
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "clips": [
+        {
+          "id": "pip",
+          "kind": "video",
+          "asset": "clip",
+          "start": 30,
+          "duration": 120,
+          "trimStart": 1,
+          "box": {
+            "x": 1260,
+            "y": 620,
+            "width": 600,
+            "height": 338
+          },
+          "fit": "cover",
+          "transitionIn": {
+            "kind": "fade",
+            "duration": 12
+          },
+          "transitionOut": {
+            "kind": "fade",
+            "duration": 12
+          }
+        },
+        {
+          "id": "fast",
+          "kind": "video",
+          "asset": "clip",
+          "start": 160,
+          "duration": 90,
+          "playbackRate": 2,
+          "muted": true,
+          "box": {
+            "x": 60,
+            "y": 620,
+            "width": 600,
+            "height": 338
+          },
+          "transitionIn": {
+            "kind": "slide",
+            "duration": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "captions",
+      "clips": [
+        {
+          "id": "subs",
+          "kind": "subtitle",
+          "asset": "captions",
+          "start": 0,
+          "duration": 300
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "clips": [
+        {
+          "id": "bed",
+          "kind": "audio",
+          "asset": "music",
+          "start": 0,
+          "duration": 300,
+          "volume": 0.6,
+          "fadeIn": 1,
+          "fadeOut": 2,
+          "keyframes": {
+            "volume": [
+              {
+                "frame": 30,
+                "value": 0.6
+              },
+              {
+                "frame": 45,
+                "value": 0.15
+              },
+              {
+                "frame": 150,
+                "value": 0.15
+              },
+              {
+                "frame": 165,
+                "value": 0.6
+              }
+            ]
+          }
+        },
+        {
+          "id": "sync",
+          "kind": "audio",
+          "asset": "beeps",
+          "start": 180,
+          "duration": 120
+        }
+      ]
+    }
+  ]
+}
